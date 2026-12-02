@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aspektua: Etorkizuna</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f3ff;--card:#ffffff;--ink:#14213d;--mut:#5b6b8c;--sun:#ffc93c;--mint:#1fb5a5;--ok:#12805c;--okbg:#d8f5e8;--bad:#c92a4b;--badbg:#ffe1e7;--key:#dbe9ff;--line:#c4d6f2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a30;--card:#1a2744;--ink:#f2f6ff;--mut:#a3b3d6;--sun:#ffd25e;--mint:#3fd6c5;--ok:#6ee7b0;--okbg:#14382f;--bad:#ff8aa1;--badbg:#42202a;--key:#26375d;--line:#33466f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a30;--card:#1a2744;--ink:#f2f6ff;--mut:#a3b3d6;--sun:#ffd25e;--mint:#3fd6c5;--ok:#6ee7b0;--okbg:#14382f;--bad:#ff8aa1;--badbg:#42202a;--key:#26375d;--line:#33466f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;min-height:100%}
+main{max-width:480px;margin:0 auto;padding:16px 16px 32px}
+h1{font-size:1.6rem;font-weight:800;margin:4px 0 8px;text-align:center}
+.legend{text-align:center;color:var(--mut);margin:0 0 12px;font-size:1rem}
+.path{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.dot{width:46px;height:46px;border-radius:50%;border:3px solid var(--line);background:var(--card);color:var(--ink);font:800 1.1rem "Baloo 2",system-ui,sans-serif;cursor:pointer}
+.dot[disabled]{opacity:.45;cursor:not-allowed}
+.dot.on{background:var(--sun);border-color:var(--ink);color:#14213d}
+.dot.done{border-color:var(--mint)}
+.card{background:var(--card);border-radius:22px;padding:20px 16px;border:2px solid var(--line)}
+.meta{display:flex;justify-content:space-between;color:var(--mut)}
+.bar{height:10px;background:var(--key);border-radius:9px;margin:8px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+.task{text-align:center;font-size:1.25rem;color:var(--mut);margin:0 0 12px}
+.big{font-size:3.4rem;font-weight:800;text-align:center;line-height:1.15;margin-bottom:6px}
+.tag{display:inline-block;background:var(--sun);color:#14213d;border-radius:12px;padding:2px 14px;font-weight:800;font-size:1.4rem}
+.hint{text-align:center;color:var(--mut);margin:6px 0 12px}
+.word{text-align:center;font-size:1.8rem;font-weight:800;margin-bottom:4px}
+.sent{font-size:1.8rem;font-weight:800;text-align:center;line-height:1.3;margin:8px 0 16px}
+.cue{text-align:center;font-size:2.2rem;letter-spacing:4px;margin:0 0 4px}
+.lab{text-align:center;color:var(--mut);margin:6px 0 4px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
+.inp2{font-size:1.6rem;margin-bottom:6px}
+.ex{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--key);text-align:left;font-size:1.05rem;line-height:1.35}
+.ex .b{font-weight:800}
+.ex .es{color:var(--mut);font-style:italic;margin-top:2px}
+.sent b{background:var(--sun);color:#14213d;border-radius:8px;padding:0 8px}
+input{width:100%;font:800 1.9rem "Baloo 2",system-ui,sans-serif;text-align:center;padding:10px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
+input.ok{border-color:var(--ok);color:var(--ok)}
+input.bad{border-color:var(--bad);color:var(--bad)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols>div,.opts{display:flex;flex-direction:column;gap:10px}
+.chip{font:800 1.3rem "Baloo 2",system-ui,sans-serif;padding:12px 8px;border-radius:14px;border:3px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer}
+.chip.sel{border-color:var(--ink);background:var(--sun);color:#14213d}
+.chip.good{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.chip.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{min-height:32px;text-align:center;font-size:1.2rem;font-weight:700;margin:12px 0 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.go{display:block;width:100%;margin-top:12px;font:800 1.4rem "Baloo 2",system-ui,sans-serif;border:0;border-radius:16px;padding:12px 0;background:var(--sun);color:#14213d;cursor:pointer}
+.go.sec{background:var(--key);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--mint);outline-offset:2px}
+.end{text-align:center}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.end p{font-size:1.2rem;margin:8px 0 16px}
+[hidden]{display:none!important}
+.back{display:inline-block;margin:0 0 8px;color:var(--mut);font:700 1rem "Baloo 2",system-ui,sans-serif;text-decoration:none}
+.back:hover{color:var(--ink)}
+
+.estop{font-size:1.2rem;font-weight:700;text-align:center;line-height:1.3;margin:0 0 8px}
+.tn rect{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.tn text{fill:var(--ink);font:700 14px "Baloo 2",system-ui,sans-serif}
+.tl{stroke:var(--ink);stroke-width:2;fill:none}
+.big2{font-size:2.3rem;font-weight:800;text-align:center;line-height:1.2;margin:4px 0 14px}
+.pic.wide{width:210px;height:auto;max-width:100%}
+.pic{display:block;margin:0 auto 10px;width:150px;height:150px;border-radius:12px;border:2px solid var(--line);background:#fff}
+.hint{text-align:center;color:var(--mut);margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="aspektua.html">← Aspektua</a>
+<h1>Aspektua: Etorkizuna</h1>
+<div class="path" id="path"></div>
+<section class="card" id="play">
+  <div class="meta"><span id="lname"></span><span id="count"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="stage"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="ex" id="ex" hidden></div>
+  <button class="go" id="go">Egiaztatu</button>
+</section>
+<section class="card end" id="end" hidden>
+  <div class="stars" id="stars"></div>
+  <h2 id="etitle"></h2>
+  <p id="etext"></p>
+  <button class="go" id="next"></button>
+  <button class="go sec" id="again">Maila errepikatu</button>
+</section>
+</main>
+<script>
+var PIC=[];var HP={};
+var V={
+sartu:["sartu","sartzen","sartuko","i","etxera","entrar",0],irten:["irten","irteten","irtengo","i","etxetik","salir",1],atera:["atera","ateratzen","aterako","i",null,"sacar / salir",1],
+abestu:["abestu","abesten","abestuko","u","abesti bat","cantar",2],afaldu:["afaldu","afaltzen","afalduko","u","","cenar",3],bazkaldu:["bazkaldu","bazkaltzen","bazkalduko","u","","comer (al mediodía)",3],
+gosaldu:["gosaldu","gosaltzen","gosalduko","u","","desayunar",4],agurtu:["agurtu","agurtzen","agurtuko","u","irakaslea","saludar",5],ateajo:["atea jo","atea jotzen","atea joko","u","","llamar a la puerta",6],
+edan:["edan","edaten","edango","u","ura","beber",7],eman:["eman","ematen","emango","u",null,"dar",8],entzun:["entzun","entzuten","entzungo","u","musika","escuchar",9],
+esnatu:["esnatu","esnatzen","esnatuko","i","goiz","despertarse",10],garbitu:["garbitu","garbitzen","garbituko","u","mahaia","limpiar",11],gorde:["gorde","gordetzen","gordeko","u","giltza","guardar",12],
+hitzegin:["hitz egin","hitz egiten","hitz egingo","u","irakaslearekin","hablar",13],igo:["igo","igotzen","igoko","i","mendira","subir",14],jaitsi:["jaitsi","jaisten","jaitsiko","i","eskaileretatik","bajar",15],
+irakurri:["irakurri","irakurtzen","irakurriko","u","liburua","leer",16],jantzi:["jantzi","janzten","jantziko","u","alkandora","vestirse / ponerse ropa",17],josi:["josi","josten","josiko","u","alkandora","coser",18],
+korrika:["korrika egin","korrika egiten","korrika egingo","u","","correr",19],lan:["lan egin","lan egiten","lan egingo","u","","trabajar",20],lo:["lo egin","lo egiten","lo egingo","u","","dormir",21],
+marraztu:["marraztu","marrazten","marraztuko","u","irudi bat","dibujar",22],idatzi:["idatzi","idazten","idatziko","u","gutun bat","escribir",23],negar:["negar egin","negar egiten","negar egingo","u","","llorar",24],
+orraztu:["orraztu","orrazten","orraztuko","u","ilea","peinar",25],jaiki:["jaiki","jaikitzen","jaikiko","i","goiz","levantarse",26],tolestu:["tolestu","tolesten","tolestuko","u","arropa","doblar",27],
+ikusi:["ikusi","ikusten","ikusiko","u","filma","ver",28],aurkitu:["aurkitu","aurkitzen","aurkituko","u","giltza","encontrar",29],saldu:["saldu","saltzen","salduko","u","kotxea","vender",30],
+konpondu:["konpondu","konpontzen","konponduko","u","bizikleta","arreglar",31],jesarri:["jesarri","jesartzen","jesarriko","i","aulkian","sentarse",32],erosi:["erosi","erosten","erosiko","u","ogia","comprar",33],
+ireki:["ireki","irekitzen","irekiko","u","atea","abrir",34],etzan:["etzan","etzaten","etzango","i","ohean","tumbarse",35]};
+var ID=Object.keys(V),SV=ID.filter(function(k){return V[k][4]!==null});
+
+var PICS=[];ID.forEach(function(k){var i=V[k][6];(PICS[i]=PICS[i]||[]).push(k)});
+function pic(k){return'<img class="pic" alt="" src="'+PIC[V[k][6]]+'">'}
+function imgQ(w){var i=ri(36),ks=PICS[i],k=ks[0],f=V[k][1]+" ari da",alt=ks.map(function(x){return nz(V[x][1]+" ari da")});
+  var okh=exOk("Mutila "+f+".",ks.map(function(x){return V[x][0]+" = "+V[x][5]}).join(" · "));
+  if(w)return{t:"wr",q:"Zer ari da mutila? Idatzi",s:pic(k),a:alt,show:ks.map(function(x){return V[x][1]+" ari da"}).join(" / "),ok:okh,bad:exBad(RS.ari)};
+  var ex=ks.reduce(function(a,x){return a.concat(x)},[]),o=[f],g=0;
+  while(o.length<4&&g++<200){var k2=SV[ri(SV.length)],f2=V[k2][1]+" ari da";if(ex.indexOf(k2)<0&&V[k2][6]!==i&&o.indexOf(f2)<0)o.push(f2)}
+  return{t:"mc",q:"Zer ari da mutila?",s:pic(k),o:shuf(o),a:f,ok:okh,bad:exBad(RS.ari)}}
+
+var TK=[["Orain ni etxera ___.","noa",["zoaz","doa","goaz"],"JOAN"],["Zu hona ___.","zatoz",["nator","dator","gatoz"],"ETORRI"],["Hura gurekin ___.","dator",["nator","zatoz","gatoz"],"ETORRI"],["Gu parkera ___.","goaz",["noa","zoaz","doaz"],"JOAN"],["Haiek hemen ___.","daude",["nago","dago","gaude"],"EGON"],["Nik euskaraz ___.","dakit",["dakizu","daki","dakigu"],"JAKIN"],["Zuek euskaraz ondo ___.","dakizue",["dakit","dakizu","dakite"],"JAKIN"],["Hark liburua ___.","dakar",["dakart","dakarzu","dakarte"],"EKARRI"],["Haiek ogia ___.","daramate",["daramat","darama","daramagu"],"ERAMAN"],["Nik txakur bat ___.","daukat",["daukazu","dauka","daukagu"],"EDUKI"],["Zu etxean ___.","zaude",["nago","dago","gaude"],"EGON"],["Ni zurekin ___.","noa",["nator","zoaz","doa"],"JOAN"]];
+var RT="<b>TRINKOA (puntukaria)</b>: aditz trinkoetan aditza eta laguntzailea forma bakarrean doaz (noa, dator, dakit, dakar, daramate, daukat, zaude...). Ez dute -tzen, -ko edo ari izan behar.";
+function tk(w){return pick(TK,8).map(function(s){var ok=exOk(s[0].replace("___","<b>"+s[1]+"</b>"),s[3]);
+  return w?{t:"wr",q:"Idatzi aditz trinkoa ("+s[3]+")",s:'<div class="sent">'+s[0]+'</div>',a:[nz(s[1])],show:s[1],ok:ok,bad:exBad(RT)}:{t:"mc",q:"Aukeratu aditz trinkoa ("+s[3]+")",s:'<div class="sent">'+s[0]+'</div>',o:shuf([s[1]].concat(s[2])),a:s[1],ok:ok,bad:exBad(RT)}})}
+
+var RS={ari:"<b>ARI IZAN</b> (estar haciendo algo): aditza -tzen/-ten + ari + izan (ari naiz, ari zara, ari da, ari gara, ari zarete, ari dira). Subjektua ez da -k, NOR da: <i>Mikel liburua irakurtzen ari da</i>."};
+var RB="<b>BURUTUA</b> (amaitutako ekintza): partizipioa + laguntzailea (<i>etorri naiz, irabazi duzu, agurtu du</i>).";
+var RZ="<b>BURUTUGABEA</b> (ohitura, errepikapena): -tzen/-ten + laguntzailea (<i>joaten naiz, hartzen dut</i>). Egunero, goizero, astero, normalean, batzuetan...";
+var RG="<b>GERTAKIZUNA</b> (etorkizuna): -ko, eta -go aditza n-z bukatzen bada (<i>erosiko dut, joango naiz</i>). Etorkizunerako ez da zuzena burutugabea: <i>Joango gara zinemara?</i> (ez <i>Joaten gara</i>).";
+function mk(n,f){var r=[];for(var i=0;i<n;i++)r.push(f());return r}
+function sp(h){return'<div class="sent">'+h+'</div>'}
+function WR(q,s,a,show,ok,bad){return{t:"wr",q:q,s:s,a:a,show:show,ok:ok,bad:bad}}
+function MC(q,s,o,a,ok,bad){return{t:"mc",q:q,s:s,o:shuf(o),a:a,ok:ok,bad:bad}}
+function fil(t,x){return t.replace("___","<b>"+x+"</b>")}
+/* 1. Ari izan: hiztegia */
+var AP=[["irakurtzen ari naiz","Estoy leyendo"],["idazten ari dira","Están escribiendo"],["hitz egiten ari da","Está hablando"],["abesten ari da","Está cantando"],["jolasten ari dira","Están jugando"],["lan egiten ari zara","Estás trabajando"],["pintatzen ari gara","Estamos pintando"],["bazkaltzen ari zarete","Estáis comiendo"]];
+function lv1(){var r=[{t:"mt",p:pick(AP,4)},{t:"mt",p:pick(AP,4)}],i,x;
+  for(i=0;i<3;i++){x=AP[ri(8)];r.push(MC("Zer esan nahi du?",'<div class="big2">'+x[0]+'</div>',o4(x[1],AP.map(function(z){return z[1]})),x[1],exOk(x[0],x[1]),exBad(RS.ari)))}
+  for(i=0;i<3;i++){x=AP[ri(8)];r.push(MC("Nola esaten da euskaraz?",'<div class="big2">'+x[1]+'</div>',o4(x[0],AP.map(function(z){return z[0]})),x[0],exOk(x[0],x[1]),exBad(RS.ari)))}
+  return shuf(r)}
+/* 4. etxea */
+var HA={1:["lo egiten ari da"],2:["margotzen ari da"],5:["gitarra jotzen ari da"],6:["irakurtzen ari da","liburua irakurtzen ari da"],7:["garbitzen ari da","erratza pasatzen ari da"],8:["arropak esekitzen ari da","arropak eskegitzen ari da","arropak zintzilikatzen ari da"],9:["liburua irakurtzen ari da","irakurtzen ari da"],10:["lan egiten ari da","ordenagailua erabiltzen ari da","ikasten ari da","idazten ari da"],11:["ontziak garbitzen ari da","platerak garbitzen ari da"],12:["bazkaria prestatzen ari da","janaria prestatzen ari da","afaria prestatzen ari da"],13:["landareak ureztatzen ari da"],14:["atseden hartzen ari da"],15:["yoga egiten ari da"],16:["mugikorra ikusten ari da","jolasten ari da"],17:["etxean sartzen ari da","atea irekitzen ari da"],18:["kafea hartzen ari da","kafea edaten ari da","gosaltzen ari da"]};
+function house(w){var ks=Object.keys(HA),n=ks[ri(ks.length)],al=HA[n],c=al[0],pic='<img class="pic wide" alt="" src="'+HP[n]+'">',
+  ok=exOk("Pertsona hori "+c+".",al.length>1?"Beste erantzun onargarriak: "+al.slice(1).join(" · "):""),bad=exBad(RS.ari+"<br><i>Onargarriak: "+al.join(" · ")+"</i>");
+  if(w)return WR("Zertan ari da? Idatzi",pic,al.map(nz),al.join(" / "),ok,bad);
+  var banned=al.slice();if(n==="11")banned.push("garbitzen ari da");if(n==="7")banned.push("ontziak garbitzen ari da","platerak garbitzen ari da");
+  var pool=[];ks.forEach(function(k){if(k!==n)pool.push(HA[k][0])});pool=pool.filter(function(x,i){return banned.indexOf(x)<0&&pool.indexOf(x)===i});
+  return MC("Zertan ari da?",pic,o4(c,pool),c,ok,bad)}
+/* 5. galderak */
+var AN=[["Zertan ari da Ander? (irakurri)","Ander irakurtzen ari da","irakurtzen ari da",["Ander irakurtzen ari naiz","Ander irakurri du","Ander irakurtzen du"],[]],["Zertan ari da Itziar? (abestu)","Itziar abesten ari da","abesten ari da",["Itziar abesten ari zara","Itziar abestu du","Itziar abesten du"],[]],["Zertan ari dira umeak? (jolastu)","Umeak jolasten ari dira","jolasten ari dira",["Umeak jolasten ari da","Umeak jolastu dute","Umeak jolasten dute"],[]],["Zertan ari zara? (idatzi)","Ni idazten ari naiz","idazten ari naiz",["Zu idazten ari zara","Ni idatzi dut","Ni idazten dut"],[]],["Zertan ari naiz? (lan egin)","Zu lan egiten ari zara","lan egiten ari zara",["Ni lan egiten ari naiz","Zu lan egin duzu","Zu lan egiten duzu"],[]],["Zertan ari zarete? (pintatu)","Gu pintatzen ari gara","pintatzen ari gara",["Zuek pintatzen ari zarete","Gu pintatu dugu","Gu pintatzen dugu"],[]],["Zertan ari gara? (bazkaldu)","Gu bazkaltzen ari gara","bazkaltzen ari gara",["Gu bazkaltzen ari zara","Gu bazkaldu dugu","Gu bazkaltzen dugu"],["Zuek bazkaltzen ari zarete"]]];
+function lv5(){var S=shuf(AN.slice());return S.concat(S).slice(0,8).map(function(e,i){var ok=exOk(e[1]+".");
+  return i%2?WR("Erantzun galderari",sp(e[0]),[nz(e[1]),nz(e[2])].concat(e[4].map(nz)),e[1],ok,exBad(RS.ari)):MC("Aukeratu erantzuna",sp(e[0]),[e[1]].concat(e[3]),e[1],ok,exBad(RS.ari))})}
+/* 6. ezezkoa */
+var NG=["Ikasleak ikasten ari dira","Aitor idazten ari da","Gizona harriak eramaten ari da","Ni pelikula bat ikusten ari naiz","Zu mendira igotzen ari zara","Zuek afaltzen ari zarete","Haurra dirua eskatzen ari da","Jendea elizan sartzen ari da"];
+function neg(p){var w=p.split(" "),au=w[w.length-1],l=w.slice(0,-2),s=l[0],r=l.slice(1).join(" ");
+  return{c:s+" ez "+au+" "+r+" ari",d:[s+" "+r+" ez "+au+" ari",s+" ez "+r+" ari "+au,s+" "+au+" ez "+r+" ari"]}}
+function lv6(){return pick(NG,8).map(function(p,i){var n=neg(p),c=n.c+".";
+  var RN=RS.ari+" Ezezkoan: <b>ez + laguntzailea + aditza + ari</b> (<i>Aitor ez da idazten ari</i>).";
+  return i%2?WR("Jarri ezezkoan",sp(p+"."),[nz(c),nz(c.replace("mendira","mendia"))],c,exOk(c),exBad(RN)):MC("Aukeratu ezezko esaldia",sp(p+"."),[c].concat(n.d.map(function(x){return x+"."})),c,exOk(c),exBad(RN))})}
+/* trinkoak */
+var TJ=[["joan",["noa","zoaz","doa","goaz","zoazte","doaz"],0],["egon",["nago","zaude","dago","gaude","zaudete","daude"],0],["etorri",["nator","zatoz","dator","gatoz","zatozte","datoz"],0],["jakin",["dakit","dakizu","daki","dakigu","dakizue","dakite"],1],["eduki",["daukat","daukazu","dauka","daukagu","daukazue","daukate"],1]];
+var PN=["ni","zu","hura","gu","zuek","haiek"],PE=["nik","zuk","hark","guk","zuek","haiek"];
+function tj(){var v=TJ[ri(TJ.length)],p=ri(6);return{v:v[0],p:p,f:v[1][p],all:v[1],pr:v[2]?PE[p]:PN[p]}}
+function ttab(){var r=[],i;
+  function pairs(){var o=[],u={},g=0;while(o.length<4&&g++<200){var x=tj();if(!u[x.f]){u[x.f]=1;o.push([x.pr+" · "+x.v,x.f])}}return o}
+  r.push({t:"mt",q:"Lotu pertsona + aditza eta forma trinkoa",p:pairs()},{t:"mt",q:"Lotu pertsona + aditza eta forma trinkoa",p:pairs()});
+  for(i=0;i<3;i++){var x=tj();r.push(MC("Aukeratu aditz trinkoa",'<div class="big2">'+x.pr+' · '+x.v+'</div>',o4(x.f,x.all),x.f,exOk(x.pr+" · "+x.v+" → "+x.f),exBad(RT+"<br><i>"+x.all.join(" · ")+"</i>")))}
+  for(i=0;i<3;i++){var y=tj();r.push(WR("Idatzi aditz trinkoa",'<div class="big2">'+y.pr+' · '+y.v+'</div>',[nz(y.f)],y.f,exOk(y.pr+" · "+y.v+" → "+y.f),exBad(RT+"<br><i>"+y.all.join(" · ")+"</i>")))}
+  return shuf(r)}
+var TA=[["Orain ni etxera ___.","noa","joaten ari naiz"],["Orain zu etxera ___.","zoaz","joaten ari zara"],["Orain Ane etxean ___.","dago","egoten ari da"],["Orain gu parkean ___.","gaude","egoten ari gara"],["Orain ni liburua ___.","irakurtzen ari naiz","irakurtzen dut"],["Orain zuek gutun bat ___.","idazten ari zarete","idazten duzue"],["Orain haiek pelikula bat ___.","ikusten ari dira","ikusten dute"],["Orain Ander lan ___.","egiten ari da","egiten du"]];
+function lvTA(){return TA.map(function(e){return MC("Trinkoa ala ari izan?",sp(e[0]),[e[1],e[2]],e[1],exOk(fil(e[0],e[1])),exBad(RT+"<br>"+RS.ari+"<br><i>joan eta egon aditzek forma trinkoa dute (noa, dago); gehienek ez, eta ARI IZAN erabiltzen dute.</i>"))})}
+/* taulak */
+var TZ=[["kendu","kentzen","kenduko"],["agurtu","agurtzen","agurtuko"],["aurkitu","aurkitzen","aurkituko"],["ordaindu","ordaintzen","ordainduko"],["deitu","deitzen","deituko"],["apurtu","apurtzen","apurtuko"],["galdu","galtzen","galduko"],["konpondu","konpontzen","konponduko"],["saldu","saltzen","salduko"],["hartu","hartzen","hartuko"],["irakurri","irakurtzen","irakurriko"],["jezarri","jezartzen","jezarriko"],["jarri","jartzen","jarriko"],["etorri","etortzen","etorriko"],["ekarri","ekartzen","ekarriko"],["bete","betetzen","beteko"],["erre","erretzen","erreko"],["ireki","irekitzen","irekiko"],["jaiki","jaikitzen","jaikiko"],["bota","botatzen","botako"],["jan","jaten","jango"],["edan","edaten","edango"],["eman","ematen","emango"],["entzun","entzuten","entzungo"],["esan","esaten","esango"],["eraman","eramaten","eramango"],["egon","egoten","egongo"],["egin","egiten","egingo"],["erosi","erosten","erosiko"],["hasi","hasten","hasiko"],["irabazi","irabazten","irabaziko"],["ikasi","ikasten","ikasiko"],["ikusi","ikusten","ikusiko"],["itxi","ixten","itxiko","itxiten"],["irakatsi","irakasten","irakatsiko","irakatsiten"],["jaitsi","jaisten","jaitsiko","jaitsiten"],["erakutsi","erakusten","erakutsiko","erakutsiten"],["utzi","uzten","utziko","utziten"]];
+function taula(k){var fut=k===2;return pick(TZ,8).map(function(v,i){var c=v[k],al=(!fut&&v[3])?[nz(v[1]),nz(v[3])]:[nz(c)],base=v[0],wrong=fut?[base+(/n$/.test(base)?"ko":"go"),base+"tzen",base+"ten"]:[base+"tzen",base+"ten",base+"ko"],oth=TZ[ri(TZ.length)][k],opts=[c].concat(wrong.filter(function(x){return x!==c})).concat([oth]),
+   ok=exOk(base+" → "+(v[3]&&!fut?v[1]+" / "+v[3]:c)),bad=exBad(fut?RG:RZ+" <i>garbitu → garbitzen · egin → egiten · ikusi → ikusten · ekarri → ekartzen</i>");
+  return i%2?WR(fut?"Idatzi geroaldiko forma (-ko/-go)":"Idatzi forma (-tzen/-ten)",'<div class="big2">'+base+'</div>',al,c,ok,bad):MC(fut?"Aukeratu geroaldiko forma (-ko/-go)":"Aukeratu forma (-tzen/-ten)",'<div class="big2">'+base+'</div>',o4(c,opts),c,ok,bad)})}
+/* burutua / burutugabea */
+var LO=[["Ni urtero Marokora","joaten naiz"],["Zuk erosketak egin","dituzu"],["Guk lehen bazkaria","egin dugu"],["Gu egunero parkera","joaten gara"],["Ni gaur goizean eskolara","joan naiz"],["Zuek astean behin pianoa","jotzen duzue"],["Enekok lehen bere amarekin","hitz egin du"],["Haiek arratsaldero etxeko lanak","egiten dituzte"],["Elene eta Iker lehen euskaltegian","egon dira"]];
+function lv9(){return[{t:"mt",q:"Lotu esaldiak",p:pick(LO,4)},{t:"mt",q:"Lotu esaldiak",p:pick(LO,4)}].concat(pick(LO,6).map(function(x){var o=o4(x[1],LO.map(function(z){return z[1]}));return MC("Aukeratu aditza",sp(x[0]+" ___."),o,x[1],exOk(x[0]+" <b>"+x[1]+"</b>."),exBad(RB+"<br>"+RZ))})).sort(function(){return Math.random()-.5})}
+var PER=["naiz","zara","da","gara","zarete","dira"];
+var OS=[["Nik egunero gosaria ___.","prestatzen dut","prestatu",0],["Gaur goizean dutxa bat ___.","hartu dut","hartu",0],["Anek normalean telebista ___.","ikusten du","ikusi",0],["Guk etxea ___. Orain garbi dago.","garbitu dugu","garbitu",0],["Zuek asteburuetan mendira ___.","joaten zarete","joan",0],["Nik gaur liburu bat ___.","irakurri dut","irakurri",0],["Mikelek egunero kirola ___.","egiten du","egin",0],["Haiek gaur bazkaria ___.","prestatu dute","prestatu",0],["Nire amak normalean musika ___.","entzuten du","entzun",0],["Gaur goizean goiz ___.","jaiki naiz","jaiki",1]];
+function lv10(){return pick(OS,8).map(function(e){var a=e[3]?PER.map(function(p){return nz("jaiki "+p)}):[nz(e[1])];
+  return WR("Idatzi aditza ("+e[2]+")",sp(e[0]),a,e[1]+(e[3]?" (edo beste pertsona bat)":""),exOk(fil(e[0],e[1])),exBad(RB+"<br>"+RZ))})}
+var CH=[["Nik egunero euskaraz ___.","ikasten dut","ikasi dut"],["Gaur goizean ogia ___.","erosi dut","erosten dut"],["Anek normalean kafea ___.","hartzen du","hartu du"],["Guk gaur etxea ___.","garbitu dugu","garbitzen dugu"],["Zuk egunero dutxa ___.","hartzen duzu","hartu duzu"],["Haiek gaur pelikula bat ___.","ikusi dute","ikusten dute"],["Nire aitak astero autoa ___.","garbitzen du","garbitu du"],["Nik gaur ariketa guztiak ___.","egin ditut","egiten ditut"]];
+function lv11(){return CH.map(function(e){return MC("Aukeratu forma zuzena",sp(e[0]),[e[1],e[2]],e[1],exOk(fil(e[0],e[1])),exBad(RB+"<br>"+RZ+"<br><i>Gaur → burutua · egunero, normalean, astero → burutugabea</i>"))})}
+var CV=[["Nik gosaria prestatzen dut.","Nik gosaria prestatu dut.","bur"],["Zuk ariketa egin duzu.","Zuk ariketak egiten dituzu.","bug","Zuk ariketa egiten duzu."],["Anek musika entzuten du.","Anek musika entzun du.","bur"],["Guk pelikula ikusi dugu.","Guk pelikula ikusten dugu.","bug"],["Haiek futbolean jolasten dute.","Haiek futbolean jolastu dute.","bur"],["Mikelek etxea garbitu du.","Mikelek etxea garbitzen du.","bug"],["Zuek gutunak idazten dituzue.","Zuek gutunak idatzi dituzue.","bur"],["Nik bazkaria prestatu dut.","Nik bazkaria prestatzen dut.","bug"]];
+function lv12(){return pick(CV,8).map(function(e){return WR(e[2]==="bur"?"Jarri burutuan (amaitua)":"Jarri burutugabean (ohitura)",sp(e[0]),[nz(e[1])].concat(e[3]?[nz(e[3])]:[]),e[1],exOk(e[1]),exBad(RB+"<br>"+RZ))})}
+/* gertakizuna */
+var FS=[["Nik bihar etxea ___.","garbituko dut","garbitu"],["Zuk arratsaldean erosketak ___.","egingo dituzu","egin"],["Anek gaur gauean pelikula bat ___.","ikusiko du","ikusi"],["Guk asteburuan mendira ___.","joango gara","joan"],["Zuek bihar euskaraz ___.","ikasiko duzue","ikasi"],["Haiek datorren astean Bilbora ___.","etorriko dira","etorri"],["Nire amak bihar bazkaria ___.","prestatuko du","prestatu"],["Nik datorren urtean auto bat ___.","erosiko dut","erosi"]];
+function lv14(){return pick(FS,8).map(function(e){return WR("Idatzi aditza ("+e[2]+")",sp(e[0]),[nz(e[1])],e[1],exOk(fil(e[0],e[1])),exBad(RG))})}
+var FC=[["Zuk musika entzuten duzu.","Zuk musika entzungo duzu."],["Anek etxea garbitzen du.","Anek etxea garbituko du."],["Guk euskaraz hitz egiten dugu.","Guk euskaraz hitz egingo dugu."],["Haiek futbolean jolastu dute.","Haiek futbolean jolastuko dute."],["Mikelek autoa erosi du.","Mikelek autoa erosiko du."],["Nik liburu bat irakurtzen dut.","Nik liburu bat irakurriko dut."],["Zuek bazkaria prestatu duzue.","Zuek bazkaria prestatuko duzue."]];
+function lv15(){return pick(FC,7).concat(pick(FC,1)).map(function(e){return WR("Jarri geroaldian",sp(e[0]),[nz(e[1])],e[1],exOk(e[1]),exBad(RG))})}
+var FT=[["Zinemara ___?","joango gara","joaten gara"],["Bihar ni Bilbora ___.","joango naiz","joaten naiz"],["Datorren astean Ane ___.","etorriko da","etortzen da"],["Etzi zuek bazkaria ___.","prestatuko duzue","prestatzen duzue"],["Bihar nik liburua ___.","erosiko dut","erosten dut"],["Asteburuan haiek futbolean ___.","jolastuko dute","jolasten dute"],["Datorren urtean guk euskaraz ___.","ikasiko dugu","ikasten dugu"],["Zuk bihar etxea ___.","garbituko duzu","garbitzen duzu"]];
+function lv16(){return FT.map(function(e){return MC("Burutugabea ala geroaldia?",sp(e[0]),[e[1],e[2]],e[1],exOk(fil(e[0],e[1])),exBad(RG))})}
+var ER=[["aste","astero","astere"],["urte","urtero","urtere"],["hilabete","hilabetero","hilabeteero"],["arratsalde","arratsaldero","arratsalderoo"],["egun","egunero","egunro"],["goiz","goizero","goizro"],["gau","gauero","gauro"]];
+function lv17(){return pick(ER.concat(ER),8).map(function(e){var w=["astero","urtero","egunero","goizero","arratsaldero","hilabetero","gauero"].filter(function(x){return x!==e[1]});
+  return MC("Aukeratu forma zuzena (-ro / -ero)",'<div class="big2">'+e[0]+' + ero/ro</div>',o4(e[1],[e[2],e[0]+"oro",e[0]+"ro"].filter(function(x){return x!==e[1]}).concat(w)),e[1],exOk(e[0]+" → "+e[1]),exBad("<b>-ro</b>: -a, -e, -i bokalaren ondoren (aste → astero). <b>-ero</b>: kontsonantearen ondoren (egun → egunero) eta diptongoaren edo -o/-u bokalaren ondoren (gau → gauero). Ohitura: <i>Egunero kafea hartzen dut</i>."))})}
+/* testuak */
+var TX=[["Gaur goizean, Maider oso goiz ___, bidaia garrantzitsu bat duelako.","esnatu da",["esnatzen da","esnatuko da","esnatzen ari da"]],["Normalean, bera ez da goiz ___.","esnatzen",["esnatu","esnatuko","esnatzen ari"]],["Normalean, asteburuetan berandu arte ___.","lo egiten du",["lo egin du","lo egingo du","lo egiten ari da"]],["Oraintxe bertan, Maider maleta ___.","prestatzen ari da",["prestatu du","prestatzen du","prestatuko du"]],["Oraintxe bertan, bere ahizpa sukaldean gosaria prestatzen ___.","dago",["egon da","egongo da","egoten da"]],["Dagoeneko kafesnea ___, baina oraindik ez du ogirik jan.","edan du",["edaten du","edango du","edaten ari da"]],["Dagoeneko kafesnea edan du, baina oraindik ez du ogirik ___.","jan",["jaten","jango","jaten ari"]],["Bost minutu barru etxetik ___, trena hartzera.","irtengo da",["irten da","irteten da","irteten ari da"]],["Geltokira bidean beti musika ___.","entzuten du",["entzun du","entzungo du","entzuten ari da"]],["Bidaia luzea da, baina Malenak liburu bat ___ bidean.","irakurriko du",["irakurri du","irakurtzen du","irakurtzen ari da"]],["Arratsaldean, bere lagunak geltokian ___ itxaroten.","egongo dira",["daude","egon dira","egoten dira"]],["Arratsaldean, lagunekin elkarrekin afari eder bat ___.","egingo dute",["egin dute","egiten dute","egiten ari dira"]],
+["Larunbat goizean, Unai eta bere familia mendira ___, eguraldi ona egingo duelako.","joango dira",["joan dira","joaten dira","joaten ari dira"]],["Normalean, asteburuetan etxean ___.","gelditzen dira",["gelditu dira","geldituko dira","gelditzen ari dira"]],["Normalean, goizetan berandu ___.","jaikitzen dira",["jaiki dira","jaikiko dira","jaikitzen ari dira"]],["Oraintxe bertan, Unai motxila ___.","prestatzen ari da",["prestatu du","prestatzen du","prestatuko du"]],["Oraintxe bertan, bere gurasoak sukaldean ogitartekoak ___.","prestatzen ari dira",["prestatu dituzte","prestatzen dituzte","prestatuko dituzte"]],["Aitak dagoeneko janaria ___ motxilan.","sartu du",["sartzen du","sartuko du","sartzen ari da"]],["Amak oraindik ez ditu edariak ___.","prestatu",["prestatzen","prestatuko","prestatzen ari"]],["Une honetan, Unairen arreba dutxatzen ___.","dago",["egon da","egongo da","egoten da"]],["Une honetan, bere anaia txikia telebista ___.","ikusten ari da",["ikusi du","ikusten du","ikusiko du"]],["Ordubete barru, familia osoa etxetik ___.","irtengo da",["irten da","irteten da","irteten ari da"]],["Ordubete barru, familia osoa mendira ___.","joango da",["joan da","joaten da","joaten ari da"]],["Bidean, beti, aitak musika ___.","jartzen du",["jarri du","jarriko du","jartzen ari da"]],["Bidean, beti, amak jolasak ___.","asmatzen ditu",["asmatu ditu","asmatuko ditu","asmatzen ari da"]],["Mendira iristen direnean, bazkaltzeko leku polit bat ___.","bilatuko dute",["bilatu dute","bilatzen dute","bilatzen ari dira"]],["Gero, argazki asko ___.","aterako dituzte",["atera dituzte","ateratzen dituzte","ateratzen ari dira"]],["Arratsaldean herrira ___.","itzuliko dira",["itzuli dira","itzultzen dira","itzultzen ari dira"]],["Igandean, Unai etxean ___, nekatuta egongo delako.","geratuko da",["geratu da","geratzen da","geratzen ari da"]],["Astelehenean azterketa bat ___.","edukiko du",["eduki du","edukitzen du","edukitzen ari da"]]];
+function lv18(a,b){return pick(TX.slice(a||0,b||TX.length),8).map(function(e){return MC("Aukeratu aditza",sp(e[0]),[e[1]].concat(e[2]),e[1],exOk(fil(e[0],e[1])),exBad(RB+"<br>"+RZ+"<br>"+RG+"<br>"+RS.ari))})}
+var G={key:"asp-ger",free:1,levels:[{n:"-ko / -go formak",gen:function(){return taula(2)}},
+ {n:"Osatu esaldiak",gen:lv14},
+ {n:"Aldatu esaldiak",gen:lv15},
+ {n:"Burutugabea ala gertakizuna?",gen:lv16}]};
+
+var $=function(i){return document.getElementById(i)};
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function ri(k){return Math.floor(Math.random()*k)}
+function nz(s){return s.toLowerCase().replace(/[\s.,!?¡¿\-'’]/g,"")}
+function pick(a,n){return shuf(a.slice()).slice(0,n)}
+function o4(c,pool,n){var o=[c];shuf(pool.slice()).forEach(function(x){if(o.length<(n||4)&&o.indexOf(x)<0)o.push(x)});return shuf(o)}
+function exOk(b,es){return '<div class="b">'+b+'</div>'+(es?'<div class="es">'+es+'</div>':'')}
+function exBad(t){return "<b>Zergatia:</b><br>"+t}
+var TOTAL=8,PASS=6,save={open:1,stars:{}},lv=0,qi=0,hits=0,checked=false,chk=null,items=[];
+try{var sv=JSON.parse(localStorage.getItem(G.key));if(sv&&sv.open)save=sv}catch(e){}
+if(G.free)save.open=G.levels.length;
+function persist(){try{localStorage.setItem(G.key,JSON.stringify(save))}catch(e){}}
+function drawPath(){
+  var p=$("path");p.innerHTML="";
+  G.levels.forEach(function(L,i){
+    var b=document.createElement("button");
+    b.className="dot"+(i===lv?" on":"")+(save.stars[i]?" done":"");
+    b.textContent=i+1;b.title=L.n;b.setAttribute("aria-label",(i+1)+". maila: "+L.n);
+    b.disabled=i+1>save.open;b.onclick=function(){start(i)};p.appendChild(b);
+  });
+}
+function start(i){
+  lv=i;qi=0;hits=0;$("play").hidden=false;$("end").hidden=true;
+  items=G.levels[i].gen();while(items.length<TOTAL)items.push(items[items.length%Math.max(items.length,1)]);
+  $("lname").textContent=(i+1)+". maila: "+G.levels[i].n;drawPath();ask();
+}
+function setFb(t,c){var f=$("fb");f.textContent=t;f.className="fb"+(c?" "+c:"")}
+function ask(){
+  checked=false;chk=null;setFb("","");$("ex").hidden=true;$("ex").innerHTML="";
+  $("count").textContent=(qi+1)+" / "+TOTAL;$("bar").style.width=(qi/TOTAL*100)+"%";
+  var it=items[qi],g=$("go");g.textContent="Egiaztatu";
+  ({mc:mc,wr:wr,mt:mt,w2:w2})[it.t](it);
+  g.hidden=!(it.t==="wr"||it.t==="w2");
+}
+function done(ok,msg,html){
+  if(checked)return;checked=true;if(ok)hits++;
+  setFb(msg,ok?"ok":"bad");
+  if(html){var e=$("ex");e.innerHTML=html;e.hidden=false}
+  var g=$("go");g.hidden=false;g.textContent=qi+1>=TOTAL?"Emaitza ikusi":"Hurrengoa";
+  $("bar").style.width=((qi+1)/TOTAL*100)+"%";
+}
+function go(){if(checked){qi++;qi>=TOTAL?finish():ask()}else if(chk)chk()}
+function mc(it){
+  $("stage").innerHTML='<p class="task">'+it.q+'</p>'+(it.s||"")+'<div class="opts" id="opts"></div>';
+  var o=$("opts");
+  it.o.forEach(function(t){
+    var b=document.createElement("button");b.className="chip";b.textContent=t;
+    b.onclick=function(){
+      if(checked)return;var ok=t===it.a;b.className="chip "+(ok?"good":"wrong");
+      if(!ok)Array.prototype.forEach.call(o.children,function(k,i){if(it.o[i]===it.a)k.className="chip good"});
+      done(ok,ok?"Oso ondo!":"Zuzena: "+it.a,ok?it.ok:it.bad);
+    };o.appendChild(b);
+  });
+}
+function wr(it){
+  $("stage").innerHTML='<p class="task">'+it.q+'</p>'+(it.s||"")+'<input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Erantzuna">';
+  var inp=$("inp");setTimeout(function(){inp.focus()},50);
+  chk=function(){
+    var v=nz(inp.value);if(!v)return setFb("Idatzi zure erantzuna.","");
+    var ok=it.a.indexOf(v)>-1;inp.className=ok?"ok":"bad";inp.readOnly=true;
+    done(ok,ok?"Oso ondo!":"Zuzena: "+it.show,ok?it.ok:it.bad);
+  };
+}
+function mt(it){
+  var n=it.p.length,right=shuf(it.p.map(function(_,i){return i}));
+  $("stage").innerHTML='<p class="task">'+(it.q||"Lotu bakoitza bere bikotearekin")+'</p><div class="cols"><div id="cl"></div><div id="cr"></div></div>';
+  var sl=null,sr=null,rest=n,bad=0,flash=false,bl={},br={};
+  function mk(i,side,txt){
+    var b=document.createElement("button");b.className="chip";b.textContent=txt;
+    b.onclick=function(){
+      if(b.disabled||flash||checked)return;
+      if(side==="l"){if(sl!==null)bl[sl].classList.remove("sel");sl=i}else{if(sr!==null)br[sr].classList.remove("sel");sr=i}
+      b.classList.add("sel");
+      if(sl!==null&&sr!==null){
+        var x=bl[sl],y=br[sr];
+        if(sl===sr){x.className=y.className="chip good";x.disabled=y.disabled=true;rest--;
+          if(!rest){var h=it.p.map(function(q){return q[0]+" = "+q[1]}).join("<br>");
+            done(bad<=1,bad?(bad<=1?"Ia-ia! Akats bat.":"Akats gehiegi."):"Oso ondo!",'<div class="es">'+h+'</div>')}
+        }else{bad++;flash=true;x.classList.add("wrong");y.classList.add("wrong");
+          setTimeout(function(){x.className=y.className="chip";flash=false},550)}
+        sl=sr=null;
+      }
+    };(side==="l"?bl:br)[i]=b;$(side==="l"?"cl":"cr").appendChild(b);
+  }
+  it.p.forEach(function(q,i){mk(i,"l",q[0])});right.forEach(function(i){mk(i,"r",it.p[i][1])});
+}
+function w2(it){
+  var inp=function(id){return '<input class="inp2" id="'+id+'" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Erantzuna">'};
+  $("stage").innerHTML='<p class="task">'+it.q+'</p>'+it.s+'<div class="lab">1</div>'+inp("i1")+'<div class="lab">2</div>'+inp("i2");
+  setTimeout(function(){$("i1").focus()},50);
+  chk=function(){
+    var v=[nz($("i1").value),nz($("i2").value)];if(!v[0]||!v[1])return setFb("Idatzi bi erantzunak.","");
+    var ok=true,lines=[];
+    [0,1].forEach(function(i){var r=it.a[i].indexOf(v[i])>-1;if(!r){ok=false;lines.push(it.r[i])}
+      var el=$("i"+(i+1));el.className="inp2 "+(r?"ok":"bad");el.readOnly=true});
+    done(ok,ok?"Oso ondo!":"Zuzena: "+it.show,ok?it.ok:exBad(lines.join("<br>")));
+  };
+}
+function finish(){
+  var won=hits>=PASS,st=hits>=TOTAL?3:hits>=7?2:won?1:0,last=lv===G.levels.length-1;
+  $("play").hidden=true;$("end").hidden=false;
+  $("stars").textContent="★".repeat(st)+"☆".repeat(3-st);
+  $("etitle").textContent=won?"Maila gaindituta!":"Ia-ia lortu duzu";
+  $("etext").textContent=TOTAL+"tik "+hits+" asmatu dituzu."+(won?"":" Gainditzeko "+PASS+" behar dituzu. Saiatu berriro!");
+  if(won){save.stars[lv]=Math.max(save.stars[lv]||0,st);if(!last&&save.open<lv+2)save.open=lv+2;persist();
+    if(last)$("etext").textContent+=" Ibilbide osoa osatu duzu!"}
+  var nx=$("next");nx.hidden=!(won&&!last);nx.textContent="Joan "+(lv+2)+". mailara";nx.onclick=function(){start(lv+1)};
+  drawPath();
+}
+$("go").onclick=go;$("again").onclick=function(){start(lv)};
+document.addEventListener("keydown",function(e){
+  if($("play").hidden||e.key!=="Enter")return;
+  if(e.target.tagName==="INPUT"||e.target===document.body){e.preventDefault();go()}
+});
+start(Math.min(save.open,G.levels.length)-1);
+
+
+
+</script>
+</body>
+</html>

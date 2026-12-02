@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Norekin</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f3ff;--card:#ffffff;--ink:#14213d;--mut:#5b6b8c;--sun:#ffc93c;--mint:#1fb5a5;--ok:#12805c;--okbg:#d8f5e8;--bad:#c92a4b;--badbg:#ffe1e7;--key:#dbe9ff;--line:#c4d6f2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a30;--card:#1a2744;--ink:#f2f6ff;--mut:#a3b3d6;--sun:#ffd25e;--mint:#3fd6c5;--ok:#6ee7b0;--okbg:#14382f;--bad:#ff8aa1;--badbg:#42202a;--key:#26375d;--line:#33466f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a30;--card:#1a2744;--ink:#f2f6ff;--mut:#a3b3d6;--sun:#ffd25e;--mint:#3fd6c5;--ok:#6ee7b0;--okbg:#14382f;--bad:#ff8aa1;--badbg:#42202a;--key:#26375d;--line:#33466f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;min-height:100%}
+main{max-width:480px;margin:0 auto;padding:16px 16px 32px}
+h1{font-size:1.6rem;font-weight:800;margin:4px 0 8px;text-align:center}
+.legend{text-align:center;color:var(--mut);margin:0 0 12px;font-size:1rem}
+.path{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.dot{width:46px;height:46px;border-radius:50%;border:3px solid var(--line);background:var(--card);color:var(--ink);font:800 1.1rem "Baloo 2",system-ui,sans-serif;cursor:pointer}
+.dot[disabled]{opacity:.45;cursor:not-allowed}
+.dot.on{background:var(--sun);border-color:var(--ink);color:#14213d}
+.dot.done{border-color:var(--mint)}
+.card{background:var(--card);border-radius:22px;padding:20px 16px;border:2px solid var(--line)}
+.meta{display:flex;justify-content:space-between;color:var(--mut)}
+.bar{height:10px;background:var(--key);border-radius:9px;margin:8px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+.task{text-align:center;font-size:1.25rem;color:var(--mut);margin:0 0 12px}
+.big{font-size:3.4rem;font-weight:800;text-align:center;line-height:1.15;margin-bottom:6px}
+.tag{display:inline-block;background:var(--sun);color:#14213d;border-radius:12px;padding:2px 14px;font-weight:800;font-size:1.4rem}
+.hint{text-align:center;color:var(--mut);margin:6px 0 12px}
+.word{text-align:center;font-size:1.8rem;font-weight:800;margin-bottom:4px}
+.sent{font-size:1.8rem;font-weight:800;text-align:center;line-height:1.3;margin:8px 0 16px}
+.cue{text-align:center;font-size:2.2rem;letter-spacing:4px;margin:0 0 4px}
+.lab{text-align:center;color:var(--mut);margin:6px 0 4px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
+.inp2{font-size:1.6rem;margin-bottom:6px}
+.ex{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--key);text-align:left;font-size:1.05rem;line-height:1.35}
+.ex .b{font-weight:800}
+.ex .es{color:var(--mut);font-style:italic;margin-top:2px}
+.sent b{background:var(--sun);color:#14213d;border-radius:8px;padding:0 8px}
+input{width:100%;font:800 1.9rem "Baloo 2",system-ui,sans-serif;text-align:center;padding:10px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
+input.ok{border-color:var(--ok);color:var(--ok)}
+input.bad{border-color:var(--bad);color:var(--bad)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols>div,.opts{display:flex;flex-direction:column;gap:10px}
+.chip{font:800 1.3rem "Baloo 2",system-ui,sans-serif;padding:12px 8px;border-radius:14px;border:3px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer}
+.chip.sel{border-color:var(--ink);background:var(--sun);color:#14213d}
+.chip.good{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.chip.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{min-height:32px;text-align:center;font-size:1.2rem;font-weight:700;margin:12px 0 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.go{display:block;width:100%;margin-top:12px;font:800 1.4rem "Baloo 2",system-ui,sans-serif;border:0;border-radius:16px;padding:12px 0;background:var(--sun);color:#14213d;cursor:pointer}
+.go.sec{background:var(--key);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--mint);outline-offset:2px}
+.end{text-align:center}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.end p{font-size:1.2rem;margin:8px 0 16px}
+[hidden]{display:none!important}
+.back{display:inline-block;margin:0 0 8px;color:var(--mut);font:700 1rem "Baloo 2",system-ui,sans-serif;text-decoration:none}
+.back:hover{color:var(--ink)}
+
+.estop{font-size:1.2rem;font-weight:700;text-align:center;line-height:1.3;margin:0 0 8px}
+.tn rect{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.tn text{fill:var(--ink);font:700 14px "Baloo 2",system-ui,sans-serif}
+.tl{stroke:var(--ink);stroke-width:2;fill:none}
+.big2{font-size:2.3rem;font-weight:800;text-align:center;line-height:1.2;margin:4px 0 14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← Hasiera</a>
+<h1>Norekin</h1>
+<div class="path" id="path"></div>
+<section class="card" id="play">
+  <div class="meta"><span id="lname"></span><span id="count"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="stage"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="ex" id="ex" hidden></div>
+  <button class="go" id="go">Egiaztatu</button>
+</section>
+<section class="card end" id="end" hidden>
+  <div class="stars" id="stars"></div>
+  <h2 id="etitle"></h2>
+  <p id="etext"></p>
+  <button class="go" id="next"></button>
+  <button class="go sec" id="again">Maila errepikatu</button>
+</section>
+</main>
+<script>
+var NOUNS=["mutila","semea","neska","irakaslea","medikua","apaiza","zuzendaria","ikaslea","umea","laguna"];
+var NAMES=["Bego","Mikel","Rosa","Marian","Pedro","Jon","Josu","Karlos","Isabel","Andoni","Ander","Maider"];
+function vr(w){return /[aeiour]$/i.test(w)}
+function kSg(w){return w+"rekin"}function kPl(w){return w.slice(0,-1)+"ekin"}function kNm(w){return w+(vr(w)?"rekin":"ekin")}
+function nSg(w){return w+"ren"}function nPl(w){return w.slice(0,-1)+"en"}function nNm(w){return w+(vr(w)?"ren":"en")}
+var RK="<b>NOREKIN</b> (con quién): izen mugatua singularra → -rekin (lagunarekin); plurala → -ekin (lagunekin); izen propioa → -ekin kontsonantearen ondoren (Mikelekin), -rekin bokalaren eta r-ren ondoren (Rosarekin, Anderrekin). Izenordainak: nirekin, zurekin, harekin, gurekin, zuekin, haiekin. Erakusleak: honekin, horrekin, harekin, hauekin, horiekin, haiekin.";
+function who(){var k=ri(3),n;
+  if(k===0){n=NOUNS[ri(NOUNS.length)];return{d:n+" (singularra)",f:kSg(n),alt:[kPl(n),nSg(n),n+"ekin"]}}
+  if(k===1){n=NOUNS[ri(NOUNS.length)];return{d:n.slice(0,-1)+"ak (plurala)",f:kPl(n),alt:[kSg(n),nPl(n),n+"kin"]}}
+  n=NAMES[ri(NAMES.length)];var w=vr(n)?n+"ekin":n+"rekin";return{d:n+" (izen propioa)",f:kNm(n),alt:[w,nNm(n),n+"kin"]}}
+function lv1(){return mk(8,function(){var x=who();return{t:"mc",q:"Aukeratu NOREKIN forma",s:'<div class="big2">'+x.d+'</div>',o:o4(x.f,x.alt.filter(function(a){return a!==x.f})),a:x.f,ok:exOk(x.f),bad:exBad(RK)}})}
+var DP=[["ni","nirekin"],["zu","zurekin"],["hura","harekin"],["gu","gurekin"],["zuek","zuekin"],["haiek","haiekin"],["hau","honekin"],["hori","horrekin"],["hauek","hauekin"],["horiek","horiekin"]];
+function lv2(){var r=[{t:"mt",p:pick(DP,4)},{t:"mt",p:pick(DP,4)}];
+  for(var i=0;i<6;i++){var x=DP[ri(DP.length)];r.push({t:"mc",q:"Aukeratu NOREKIN forma",s:'<div class="big2">'+x[0]+'</div>',o:o4(x[1],DP.map(function(z){return z[1]})),a:x[1],ok:exOk(x[0]+" → "+x[1]),bad:exBad(RK)})}
+  return shuf(r)}
+var NK=[["Ni ___ mendira joaten naiz.","lagunarekin",["lagunaren","lagunekin","lagunakin"],"Voy al monte con el amigo."],["Gu ___ hizketan ari gara.","irakaslearekin",["irakaslearen","irakasleekin","irakasleakin"],"Estamos hablando con el profesor."],["Zuek ___ futbolean jolasten duzue.","lagunekin",["lagunen","lagunarekin","lagunakin"],"Vosotros jugáis al fútbol con los amigos."],["Ni ___ bizi naiz.","Anderrekin",["Anderren","Anderekin","Anderrerekin"],"Vivo con Ander."],["Hura ___ lan egiten du.","Mikelekin",["Mikelen","Mikelrekin","Mikeleekin"],"Él/Ella trabaja con Mikel."],["Zu ___ etxera zoaz.","Rosarekin",["Rosaren","Rosekin","Rosaekin"],"Tú vas a casa con Rosa."],["Haiek ___ ikasten dute.","ikasleekin",["ikasleen","ikaslearekin","ikasleakin"],"Ellos estudian con los alumnos."],["Gu ___ hitz egiten dugu.","medikuarekin",["medikuaren","medikuekin","medikuakin"],"Hablamos con el médico."],["Ni ___ joango naiz.","zurekin",["zure","zuekin","zuarekin"],"Iré contigo."],["Hura ___ bizi da.","gurekin",["gure","zurekin","guekin"],"Él/Ella vive con nosotros."],["Zuek ___ jolasten duzue.","haiekin",["haien","harekin","zuekin"],"Vosotros jugáis con ellos."],["Zu ___ etorri zara?","nirekin",["nire","zurekin","gurekin"],"¿Has venido conmigo?"],["Neska ___ hizketan ari naiz.","horrekin",["horren","honekin","harekin"],"Estoy hablando con esa chica."],["Mutil ___ futbolean jolasten dut.","honekin",["honen","horrekin","harekin"],"Juego al fútbol con este chico."],["Ikasle ___ ikasten dut.","hauekin",["hauen","horiekin","haiekin"],"Estudio con estos alumnos."]];
+function nk(mode){return pick(NK,8).map(function(s){var f=s[0].replace("___","<b>"+s[1]+"</b>"),ok=exOk(f,s[3]),st='<div class="estop">'+s[3]+'</div><div class="sent">'+s[0]+'</div>';
+  if(mode==="wr")return{t:"wr",q:"Idatzi NOREKIN forma",s:st,a:[nz(s[1])],show:s[1],ok:ok,bad:exBad(RK)};
+  return{t:"mc",q:"Aukeratu forma zuzena",s:st,o:shuf([s[1]].concat(s[2])),a:s[1],ok:ok,bad:exBad(RK)}})}
+var NN=[["Hau ___ liburua da.","lagunaren","lagunarekin","Este es el libro del amigo."],["Ni ___ bizi naiz.","lagunarekin","lagunaren","Vivo con el amigo."],["Hori ___ etxea da.","irakaslearen","irakaslearekin","Esa es la casa del profesor."],["Zu ___ hizketan ari zara.","irakaslearekin","irakaslearen","Estás hablando con el profesor."],["Hauek ___ zapatak dira.","umearen","umearekin","Estos son los zapatos del niño."],["Gu ___ jolasten dugu.","umearekin","umearen","Jugamos con el niño."],["Hura ___ ahizpa da.","Mikelen","Mikelekin","Ella es la hermana de Mikel."],["Haiek ___ lan egiten dute.","Mikelekin","Mikelen","Ellos trabajan con Mikel."],["Hau ___ autoa da.","Rosaren","Rosarekin","Este es el coche de Rosa."],["Ni ___ joaten naiz eskolara.","Rosarekin","Rosaren","Voy a la escuela con Rosa."],["Hura ___ semea da.","medikuaren","medikuarekin","Él es el hijo del médico."],["Zuek ___ bazkaltzen duzue.","medikuarekin","medikuaren","Vosotros coméis con el médico."]];
+function lv4(){return pick(NN,8).map(function(s){return{t:"mc",q:"Noren ala norekin?",s:'<div class="estop">'+s[3]+'</div><div class="sent">'+s[0]+'</div>',o:shuf([s[1],s[2]]),a:s[1],ok:exOk(s[0].replace("___","<b>"+s[1]+"</b>"),s[3]),bad:exBad("<b>NOREN</b> (de quién): "+"-aren / -en (lagunaren). <b>NOREKIN</b> (con quién): -rekin / -ekin (lagunarekin).")}})}
+var NK2=[["Ni ___ bizi naiz eta zu ___ bizi zara.","Anderrekin","Rosarekin","Yo vivo con Ander y tú vives con Rosa."],["Gu ___ jolasten dugu eta haiek ___ jolasten dute.","lagunekin","ikasleekin","Nosotros jugamos con los amigos y ellos con los alumnos."],["Hura ___ lan egiten du eta zuek ___ ikasten duzue.","Mikelekin","irakaslearekin","Él/Ella trabaja con Mikel y vosotros estudiáis con el profesor."],["Zu ___ joaten zara mendira eta ni ___ joaten naiz eskolara.","lagunarekin","Rosarekin","Tú vas al monte con el amigo y yo voy a la escuela con Rosa."],["Haiek ___ hizketan ari dira eta gu ___ hizketan ari gara.","medikuarekin","irakasleekin","Ellos hablan con el médico y nosotros con los profesores."],["Ni ___ etorri naiz eta zu ___ etorri zara.","zurekin","nirekin","Yo he venido contigo y tú has venido conmigo."],["Hura ___ bizi da eta zuek ___ bizi zarete.","gurekin","haiekin","Él/Ella vive con nosotros y vosotros vivís con ellos."],["Neska ___ hizketan ari naiz eta mutil ___ jolasten dut.","horrekin","honekin","Hablo con esa chica y juego con este chico."]];
+function w2k(){return pick(NK2,8).map(function(s){var f=s[0].replace("___","<b>"+s[1]+"</b>").replace("___","<b>"+s[2]+"</b>");return{t:"w2",q:"Idatzi bi NOREKIN forma",s:'<div class="estop">'+s[3]+'</div><div class="sent">'+s[0]+'</div>',a:[[nz(s[1])],[nz(s[2])]],r:[RK,RK],show:s[1]+" · "+s[2],ok:exOk(f,s[3])}})}
+function mk(n,f){var r=[];for(var i=0;i<n;i++)r.push(f());return r}
+var G={key:"norekin1",levels:[
+ {n:"Arauak",gen:lv1},{n:"Izenordainak eta erakusleak",gen:lv2},{n:"Esaldiak",gen:function(){return nk("mc")}},
+ {n:"Noren ala norekin?",gen:lv4},{n:"Idatzi esaldietan",gen:function(){return nk("wr")}},{n:"Bi hutsune",gen:w2k},
+ {n:"Erronka",gen:function(){return shuf(nk("wr").slice(0,4).concat(w2k().slice(0,4)))}}]};
+
+var $=function(i){return document.getElementById(i)};
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function ri(k){return Math.floor(Math.random()*k)}
+function nz(s){return s.toLowerCase().replace(/[\s.,!?¡¿\-'’]/g,"")}
+function pick(a,n){return shuf(a.slice()).slice(0,n)}
+function o4(c,pool,n){var o=[c];shuf(pool.slice()).forEach(function(x){if(o.length<(n||4)&&o.indexOf(x)<0)o.push(x)});return shuf(o)}
+function exOk(b,es){return '<div class="b">'+b+'</div>'+(es?'<div class="es">'+es+'</div>':'')}
+function exBad(t){return "<b>Zergatia:</b><br>"+t}
+var TOTAL=8,PASS=6,save={open:1,stars:{}},lv=0,qi=0,hits=0,checked=false,chk=null,items=[];
+try{var sv=JSON.parse(localStorage.getItem(G.key));if(sv&&sv.open)save=sv}catch(e){}
+function persist(){try{localStorage.setItem(G.key,JSON.stringify(save))}catch(e){}}
+function drawPath(){
+  var p=$("path");p.innerHTML="";
+  G.levels.forEach(function(L,i){
+    var b=document.createElement("button");
+    b.className="dot"+(i===lv?" on":"")+(save.stars[i]?" done":"");
+    b.textContent=i+1;b.title=L.n;b.setAttribute("aria-label",(i+1)+". maila: "+L.n);
+    b.disabled=i+1>save.open;b.onclick=function(){start(i)};p.appendChild(b);
+  });
+}
+function start(i){
+  lv=i;qi=0;hits=0;$("play").hidden=false;$("end").hidden=true;
+  items=G.levels[i].gen();while(items.length<TOTAL)items.push(items[items.length%Math.max(items.length,1)]);
+  $("lname").textContent=(i+1)+". maila: "+G.levels[i].n;drawPath();ask();
+}
+function setFb(t,c){var f=$("fb");f.textContent=t;f.className="fb"+(c?" "+c:"")}
+function ask(){
+  checked=false;chk=null;setFb("","");$("ex").hidden=true;$("ex").innerHTML="";
+  $("count").textContent=(qi+1)+" / "+TOTAL;$("bar").style.width=(qi/TOTAL*100)+"%";
+  var it=items[qi],g=$("go");g.textContent="Egiaztatu";
+  ({mc:mc,wr:wr,mt:mt,w2:w2})[it.t](it);
+  g.hidden=!(it.t==="wr"||it.t==="w2");
+}
+function done(ok,msg,html){
+  if(checked)return;checked=true;if(ok)hits++;
+  setFb(msg,ok?"ok":"bad");
+  if(html){var e=$("ex");e.innerHTML=html;e.hidden=false}
+  var g=$("go");g.hidden=false;g.textContent=qi+1>=TOTAL?"Emaitza ikusi":"Hurrengoa";
+  $("bar").style.width=((qi+1)/TOTAL*100)+"%";
+}
+function go(){if(checked){qi++;qi>=TOTAL?finish():ask()}else if(chk)chk()}
+function mc(it){
+  $("stage").innerHTML='<p class="task">'+it.q+'</p>'+(it.s||"")+'<div class="opts" id="opts"></div>';
+  var o=$("opts");
+  it.o.forEach(function(t){
+    var b=document.createElement("button");b.className="chip";b.textContent=t;
+    b.onclick=function(){
+      if(checked)return;var ok=t===it.a;b.className="chip "+(ok?"good":"wrong");
+      if(!ok)Array.prototype.forEach.call(o.children,function(k,i){if(it.o[i]===it.a)k.className="chip good"});
+      done(ok,ok?"Oso ondo!":"Zuzena: "+it.a,ok?it.ok:it.bad);
+    };o.appendChild(b);
+  });
+}
+function wr(it){
+  $("stage").innerHTML='<p class="task">'+it.q+'</p>'+(it.s||"")+'<input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Erantzuna">';
+  var inp=$("inp");setTimeout(function(){inp.focus()},50);
+  chk=function(){
+    var v=nz(inp.value);if(!v)return setFb("Idatzi zure erantzuna.","");
+    var ok=it.a.indexOf(v)>-1;inp.className=ok?"ok":"bad";inp.readOnly=true;
+    done(ok,ok?"Oso ondo!":"Zuzena: "+it.show,ok?it.ok:it.bad);
+  };
+}
+function mt(it){
+  var n=it.p.length,right=shuf(it.p.map(function(_,i){return i}));
+  $("stage").innerHTML='<p class="task">'+(it.q||"Lotu bakoitza bere bikotearekin")+'</p><div class="cols"><div id="cl"></div><div id="cr"></div></div>';
+  var sl=null,sr=null,rest=n,bad=0,flash=false,bl={},br={};
+  function mk(i,side,txt){
+    var b=document.createElement("button");b.className="chip";b.textContent=txt;
+    b.onclick=function(){
+      if(b.disabled||flash||checked)return;
+      if(side==="l"){if(sl!==null)bl[sl].classList.remove("sel");sl=i}else{if(sr!==null)br[sr].classList.remove("sel");sr=i}
+      b.classList.add("sel");
+      if(sl!==null&&sr!==null){
+        var x=bl[sl],y=br[sr];
+        if(sl===sr){x.className=y.className="chip good";x.disabled=y.disabled=true;rest--;
+          if(!rest){var h=it.p.map(function(q){return q[0]+" = "+q[1]}).join("<br>");
+            done(bad<=1,bad?(bad<=1?"Ia-ia! Akats bat.":"Akats gehiegi."):"Oso ondo!",'<div class="es">'+h+'</div>')}
+        }else{bad++;flash=true;x.classList.add("wrong");y.classList.add("wrong");
+          setTimeout(function(){x.className=y.className="chip";flash=false},550)}
+        sl=sr=null;
+      }
+    };(side==="l"?bl:br)[i]=b;$(side==="l"?"cl":"cr").appendChild(b);
+  }
+  it.p.forEach(function(q,i){mk(i,"l",q[0])});right.forEach(function(i){mk(i,"r",it.p[i][1])});
+}
+function w2(it){
+  var inp=function(id){return '<input class="inp2" id="'+id+'" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Erantzuna">'};
+  $("stage").innerHTML='<p class="task">'+it.q+'</p>'+it.s+'<div class="lab">1</div>'+inp("i1")+'<div class="lab">2</div>'+inp("i2");
+  setTimeout(function(){$("i1").focus()},50);
+  chk=function(){
+    var v=[nz($("i1").value),nz($("i2").value)];if(!v[0]||!v[1])return setFb("Idatzi bi erantzunak.","");
+    var ok=true,lines=[];
+    [0,1].forEach(function(i){var r=it.a[i].indexOf(v[i])>-1;if(!r){ok=false;lines.push(it.r[i])}
+      var el=$("i"+(i+1));el.className="inp2 "+(r?"ok":"bad");el.readOnly=true});
+    done(ok,ok?"Oso ondo!":"Zuzena: "+it.show,ok?it.ok:exBad(lines.join("<br>")));
+  };
+}
+function finish(){
+  var won=hits>=PASS,st=hits>=TOTAL?3:hits>=7?2:won?1:0,last=lv===G.levels.length-1;
+  $("play").hidden=true;$("end").hidden=false;
+  $("stars").textContent="★".repeat(st)+"☆".repeat(3-st);
+  $("etitle").textContent=won?"Maila gaindituta!":"Ia-ia lortu duzu";
+  $("etext").textContent=TOTAL+"tik "+hits+" asmatu dituzu."+(won?"":" Gainditzeko "+PASS+" behar dituzu. Saiatu berriro!");
+  if(won){save.stars[lv]=Math.max(save.stars[lv]||0,st);if(!last&&save.open<lv+2)save.open=lv+2;persist();
+    if(last)$("etext").textContent+=" Ibilbide osoa osatu duzu!"}
+  var nx=$("next");nx.hidden=!(won&&!last);nx.textContent="Joan "+(lv+2)+". mailara";nx.onclick=function(){start(lv+1)};
+  drawPath();
+}
+$("go").onclick=go;$("again").onclick=function(){start(lv)};
+document.addEventListener("keydown",function(e){
+  if($("play").hidden||e.key!=="Enter")return;
+  if(e.target.tagName==="INPUT"||e.target===document.body){e.preventDefault();go()}
+});
+start(Math.min(save.open,G.levels.length)-1);
+
+
+</script>
+</body>
+</html>
